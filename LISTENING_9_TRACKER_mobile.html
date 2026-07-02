@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target: Band 9 Macro Protocol</title>
+    <style>
+        :root {
+            --bg: #09090b;
+            --panel: #18181b;
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
+            --accent: #00ff66;
+            --border: #27272a;
+            --danger: #ff4444;
+            --warning: #ffaa00;
+        }
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: var(--panel);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 6px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        
+        /* Onboarding Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+        button.primary-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 1px;
+        }
+        button.primary-btn:hover {
+            background: #00cc55;
+        }
+        button:disabled {
+            background: #333 !important;
+            color: #666 !important;
+            cursor: not-allowed;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        .stat-box {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .progress-wrapper {
+            background: #222;
+            height: 24px;
+            width: 100%;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .progress-bar {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        .day-indicator {
+            text-align: left;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #fff;
+        }
+        .debt-text {
+            color: var(--danger);
+        }
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 30px 0;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: #222;
+            margin-bottom: 10px;
+            border-left: 4px solid #444;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .task-item:hover { background: #2a2a2a; }
+        .task-item.done {
+            border-left-color: var(--accent);
+            background: #112a1a;
+        }
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+        }
+        .done .checkbox {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .done .checkbox::after {
+            content: 'x';
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .task-text {
+            font-size: 1rem;
+            user-select: none;
+        }
+        .done .task-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+        .system-controls {
+            display: flex;
+            gap: 10px;
+        }
+        button.secondary-btn {
+            padding: 10px;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            flex-grow: 1;
+        }
+        button.secondary-btn:hover {
+            color: var(--text);
+            border-color: var(--text);
+        }
+        button.danger-btn:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* Psychological Feedback Overlay */
+        #feedbackOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #feedbackOverlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        #feedbackMessage {
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            max-width: 800px;
+            line-height: 1.4;
+        }
+        .msg-success { color: var(--accent); }
+        .msg-failure { color: var(--danger); }
+    
+@media (max-width:600px){
+body{display:block;padding:10px;min-height:auto;}
+.container{max-width:100%;padding:18px;border-radius:8px;}
+.dashboard-header{flex-direction:column;align-items:center;gap:12px;}
+h2{font-size:1.4rem;}
+#feedbackMessage{font-size:1.3rem;}
+.task-item{padding:14px;}
+.task-text{font-size:.95rem;word-break:break-word;}
+.system-controls{flex-direction:column;}
+.progress-wrapper{height:20px;}
+input,select,button.primary-btn{font-size:1rem;}
+}
+
+</style>
+</head>
+<body>
+
+    <!-- OVERLAY -->
+    <div id="feedbackOverlay">
+        <div id="feedbackMessage"></div>
+    </div>
+
+    <!-- ONBOARDING SCREEN -->
+    <div class="container" id="onboardingScreen">
+        <h2>System Initialization</h2>
+        <div class="subtitle">Establish Operational Baseline</div>
+        
+        <div class="form-group">
+            <label>Operative Name</label>
+            <input type="text" id="studentName" placeholder="Enter Name..." autocomplete="off">
+        </div>
+        
+        <div class="form-group">
+            <label>Current Baseline Score</label>
+            <select id="currentLevel">
+                <option value="6.0">Band 6.0</option>
+                <option value="6.5">Band 6.5</option>
+                <option value="7.0">Band 7.0</option>
+                <option value="7.5">Band 7.5</option>
+                <option value="8.0">Band 8.0</option>
+                <option value="8.5">Band 8.5</option>
+            </select>
+        </div>
+
+        <button class="primary-btn" onclick="generateRoadmap()">Calculate Roadmap</button>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div class="container hidden" id="dashboardScreen">
+        <div class="dashboard-header">
+            <div class="stat-box">
+                <div class="stat-value" id="displayAgent">Name</div>
+                <div class="stat-label">Operative</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">9.0</div>
+                <div class="stat-label">Target</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="displayCompletion">0%</div>
+                <div class="stat-label">Macro Progress</div>
+            </div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-bar" id="macroProgressBar"></div>
+        </div>
+
+        <div class="day-indicator" id="dayIndicator">Day 1</div>
+        
+        <ul class="task-list" id="taskList">
+            <!-- Rendered via JS -->
+        </ul>
+
+        <button class="primary-btn" id="logBtn" style="margin-bottom: 15px;" onclick="initiateDayLog()">Log Day & Advance</button>
+        
+        <div class="system-controls">
+            <button class="secondary-btn danger-btn" onclick="hardReset()">Purge Data & Restart</button>
+        </div>
+    </div>
+
+    <script>
+        const dailyTasksMaster = [
+            "Do one test in an exam condition",
+            "Explain why made those mistakes",
+            "Learn new vocabulary",
+            "Watch 10 podcasts",
+            "Watch one podcast with thorough analysis"
+        ];
+
+        // The Psychological Conditioning Banks
+        const successMessages = [
+            "Standard met. Do it exactly like this again tomorrow.",
+            "Flawless execution. Band 9 is built on days like today.",
+            "Protocol complete. Rest, recover, and prepare for the next cycle.",
+            "Discipline over motivation. You have earned your progress today."
+        ];
+
+        const failureMessages = [
+            "Partial execution is a failure. You just pushed your Band 9 further away.",
+            "Excuses do not increase your score. You left work on the table.",
+            "Execution Debt increased. The examiners do not care that you were tired.",
+            "You are stealing from your future self. Do better tomorrow."
+        ];
+
+        let state = JSON.parse(localStorage.getItem('ielts_macro_state'));
+
+        function init() {
+            if (!state) {
+                document.getElementById('onboardingScreen').classList.remove('hidden');
+                document.getElementById('dashboardScreen').classList.add('hidden');
+            } else {
+                document.getElementById('onboardingScreen').classList.add('hidden');
+                document.getElementById('dashboardScreen').classList.remove('hidden');
+                renderDashboard();
+            }
+        }
+
+        function generateRoadmap() {
+            const name = document.getElementById('studentName').value.trim();
+            const level = parseFloat(document.getElementById('currentLevel').value);
+            
+            if (!name) {
+                alert("Name is required to initialize protocol.");
+                return;
+            }
+
+            const targetDays = 40 - ((level - 6.0) * 10);
+
+            state = {
+                name: name,
+                startLevel: level,
+                targetDays: targetDays,
+                currentDay: 1,
+                totalTasksCompleted: 0, 
+                totalTasksRequired: targetDays * dailyTasksMaster.length,
+                todayTasks: [false, false, false, false, false]
+            };
+
+            localStorage.setItem('ielts_macro_state', JSON.stringify(state));
+            init();
+        }
+
+        function toggleTask(index) {
+            if (state.totalTasksCompleted >= state.totalTasksRequired) return;
+            state.todayTasks[index] = !state.todayTasks[index];
+            localStorage.setItem('ielts_macro_state', JSON.stringify(state));
+            renderDashboard();
+        }
+
+        function initiateDayLog() {
+            if (state.totalTasksCompleted >= state.totalTasksRequired) return;
+
+            const doneToday = state.todayTasks.filter(x => x === true).length;
+            
+            // Check for missing work
+            if (doneToday < dailyTasksMaster.length) {
+                if(!confirm(`You are leaving tasks undone. This pushes back your final completion date and damages your progress rate. Accept failure?`)) {
+                    return; // Student backed out to finish their work
+                }
+                triggerFeedback(false, doneToday);
+            } else {
+                triggerFeedback(true, doneToday);
+            }
+        }
+
+        function triggerFeedback(isSuccess, doneToday) {
+            const overlay = document.getElementById('feedbackOverlay');
+            const msgBox = document.getElementById('feedbackMessage');
+            const logBtn = document.getElementById('logBtn');
+            
+            // Disable button to prevent double clicks
+            logBtn.disabled = true;
+
+            // Select random message
+            let msg;
+            if (isSuccess) {
+                msg = successMessages[Math.floor(Math.random() * successMessages.length)];
+                msgBox.className = "msg-success";
+            } else {
+                msg = failureMessages[Math.floor(Math.random() * failureMessages.length)];
+                msgBox.className = "msg-failure";
+            }
+
+            msgBox.innerText = msg;
+            overlay.classList.add('active');
+
+            // Hold screen for 3.5 seconds, then execute the backend logic
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                commitDayData(doneToday);
+                logBtn.disabled = false;
+            }, 3500);
+        }
+
+        function commitDayData(doneToday) {
+            state.totalTasksCompleted += doneToday;
+            
+            if (state.totalTasksCompleted >= state.totalTasksRequired) {
+                state.totalTasksCompleted = state.totalTasksRequired; 
+                state.todayTasks = [false, false, false, false, false];
+            } else {
+                state.currentDay++;
+                state.todayTasks = [false, false, false, false, false];
+            }
+            
+            localStorage.setItem('ielts_macro_state', JSON.stringify(state));
+            renderDashboard();
+        }
+
+        function hardReset() {
+            if(confirm("CRITICAL WARNING: This will permanently delete all progress for this operative. Execute purge?")) {
+                localStorage.removeItem('ielts_macro_state');
+                state = null;
+                init();
+            }
+        }
+
+        function renderDashboard() {
+            document.getElementById('displayAgent').innerText = state.name;
+            
+            const percentage = Math.min(100, Math.round((state.totalTasksCompleted / state.totalTasksRequired) * 100));
+            document.getElementById('displayCompletion').innerText = `${percentage}%`;
+            document.getElementById('macroProgressBar').style.width = `${percentage}%`;
+
+            const dayInd = document.getElementById('dayIndicator');
+            const logBtn = document.getElementById('logBtn');
+
+            if (state.totalTasksCompleted >= state.totalTasksRequired) {
+                dayInd.innerText = "PROTOCOL COMPLETE. EXECUTE EXAM.";
+                dayInd.className = "day-indicator";
+                dayInd.style.color = "var(--accent)";
+                logBtn.style.display = "none";
+            } else if (state.currentDay > state.targetDays) {
+                dayInd.innerText = `Day ${state.currentDay} (Target: ${state.targetDays} Days — IN DEBT)`;
+                dayInd.className = "day-indicator debt-text";
+                logBtn.style.display = "block";
+            } else {
+                dayInd.innerText = `Day ${state.currentDay} of Target ${state.targetDays}`;
+                dayInd.className = "day-indicator";
+                dayInd.style.color = "#fff";
+                logBtn.style.display = "block";
+            }
+
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            
+            if (state.totalTasksCompleted >= state.totalTasksRequired) return;
+
+            dailyTasksMaster.forEach((task, index) => {
+                const isDone = state.todayTasks[index];
+                const li = document.createElement('li');
+                li.className = `task-item ${isDone ? 'done' : ''}`;
+                li.onclick = () => toggleTask(index);
+                
+                li.innerHTML = `
+                    <div class="checkbox"></div>
+                    <span class="task-text">${task}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        init();
+    </script>
+
+</body>
+</html>
